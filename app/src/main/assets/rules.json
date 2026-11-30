@@ -1,10 +1,11 @@
 {
-  "version": 3,
+  "version": 4,
   "adTexts": ["Sponsrad", "Sponsored", "Annons"],
   "skipTexts": ["Hoppa över", "Skip"],
   "adViewIds": ["ad_progress_text", "ad_badge"],
   "skipViewIds": ["skip_ad_button"],
   "playerViewIds": ["watch_player"],
+  "shortsViewIds": ["reel_player_page_container", "reel_recycler"],
   "unmuteDelayMs": 1000,
   "staleMs": 8000,
   "nightLevelPercent": 8,

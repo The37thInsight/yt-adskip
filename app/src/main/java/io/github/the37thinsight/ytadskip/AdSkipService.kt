@@ -82,12 +82,30 @@ class AdSkipService : AccessibilityService() {
             w.root?.takeIf { it.packageName?.toString() == YT }
         }
         val actions = when (Screens.classify(activePkg, ytRoot != null)) {
-            Screen.YOUTUBE_ACTIVE -> scan(root!!, now, pip = false)
+            Screen.YOUTUBE_ACTIVE -> {
+                leaveShorts(root!!, now)
+                scan(root, now, pip = false)
+            }
             Screen.YOUTUBE_PIP -> scan(ytRoot!!, now, pip = true)
             Screen.UNREADABLE -> state.onNoView(now)
             Screen.OTHER_APP -> state.onLeft()
         }
         apply(actions)
+    }
+
+    private var lastShortsBackAt = 0L
+
+    /** A Short opened full screen: press back. The Shorts row in the feed is left alone (see Shorts). */
+    private fun leaveShorts(root: AccessibilityNodeInfo, now: Long) {
+        val ids = RulesStore.current?.shortsViewIds ?: return
+        val player = ids.firstNotNullOfOrNull { id ->
+            root.findAccessibilityNodeInfosByViewId(Match.fullViewId(YT, id)).firstOrNull { it.isVisibleToUser }
+        } ?: return
+        val b = Rect().also { player.getBoundsInScreen(it) }
+        if (!Shorts.shouldGoBack(b.height(), resources.displayMetrics.heightPixels, now, lastShortsBackAt)) return
+        lastShortsBackAt = now
+        Log.i(TAG, "SHORTS back id=${player.viewIdResourceName}")
+        performGlobalAction(GLOBAL_ACTION_BACK)
     }
 
     private var lastPipLog = ""

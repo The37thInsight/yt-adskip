@@ -28,6 +28,7 @@ Mellan 22:00 och 06:30 (ändras i appen) stängs ljudet inte av. Volymen sänks 
 | `adTexts` / `adViewIds` | Visar att reklam pågår (ljudet stängs av) |
 | `skipTexts` / `skipViewIds` | Knappen som ska tryckas |
 | `playerViewIds` | Spelarens id (`watch_player`, kontrollerat 2026-11-20). Reklam söks bara i spelaren, så att "Sponsrad"-kort i flödet inte räknas. Syns ingen spelare räknas det som ingen reklam. Tomt betyder hela skärmen |
+| `shortsViewIds` | Shorts-spelarens id:n. Öppnas en Short i helskärm trycker appen Tillbaka. Shorts-raden i flödet lämnas orörd eftersom den täcker mindre än halva skärmen. **Gissade, ej kontrollerade:** `reel_player_page_container`, `reel_recycler`. Tomt betyder att spärren är av |
 | `unmuteDelayMs` | Väntetid innan ljudet slås på igen, så att det håller tyst mellan två reklamfilmer |
 | `staleMs` | Ljudet slås på om skärmen inte har gått att läsa så här länge |
 
@@ -54,7 +55,7 @@ keytool -genkeypair -keystore "$HOME\.android-keys\yt-adskip.jks" -alias yt-adsk
 
 ## Utveckla
 ```powershell
-.\gradlew.bat test assembleDebug                         # 13 enhetstester för beslutslogik, matchning och regelparsning
+.\gradlew.bat test assembleDebug                         # 26 enhetstester för beslutslogik, matchning, regelparsning och Shorts-spärren
 adb install -r app\build\outputs\apk\debug\app-debug.apk  # direkt till en USB-ansluten telefon
 ```
 Beslutslogiken ligger i `AdState.kt` och har inga Android-beroenden. Ändra den bara tillsammans med `AdStateTest.kt`.
