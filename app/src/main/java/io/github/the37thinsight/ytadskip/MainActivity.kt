@@ -65,6 +65,7 @@ class MainActivity : Activity() {
         button("Appinfo → ⋮ → Tillåt begränsade inställningar") {
             open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
         }
+        button("Tittarlogg: slå på aviseringsåtkomst") { open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         button("Batterioptimering → Tillåt för appen") { open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
         button("Hämta regler nu") {
             toast("Hämtar…")
@@ -93,6 +94,10 @@ class MainActivity : Activity() {
         val version = packageManager.getPackageInfo(packageName, 0).versionName
         status.text = buildString {
             appendLine("Tjänsten: ${if (AdSkipService.running) "PÅ" else "AV"}")
+            val me = android.content.ComponentName(this@MainActivity, WatchListener::class.java).flattenToString()
+            val logOn = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+                ?.split(':')?.contains(me) == true
+            appendLine("Tittarlogg: ${if (logOn) "PÅ" else "AV (kräver aviseringsåtkomst)"}")
             val p = getSharedPreferences(PREFS, MODE_PRIVATE)
             appendLine("Nattläge: ${p.getString("nightStart", NIGHT_START)}–${p.getString("nightEnd", NIGHT_END)} (sänker mjukt, stänger inte av)")
             appendLine("Regler: v${r?.version}  (senaste hämtning: $at)")
